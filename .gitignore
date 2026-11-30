@@ -21,10 +21,5 @@ __pycache__/
 *.pyc
 .gstack/
 
-# Camera-ready PDFs held back until the ACM DL publishes them (then remove these lines and add the pdf fields)
-assets/pdf/preview-vr.pdf
-assets/pdf/visualaccess-ds.pdf
-assets/pdf/cps4all-workshop.pdf
-
 # Narration build output (block timings and logs from bin/narrate_posts.sh)
 _narration/.work/

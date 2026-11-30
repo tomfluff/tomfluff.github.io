@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Received the **Beyond AI CIP** research grant (June–December 2026) for supporting agentic web access for low-vision people!
+Received the **Beyond AI CIP** research grant (June 2026–March 2027) for supporting agentic web access for low-vision people!

@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Our work _VeasyGuide_ received an Honorable Mention Award at ASSETS 2025! 🎉
+Our work _VeasyGuide_ received a Best Paper Honorable Mention at ASSETS 2025! 🎉

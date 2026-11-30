@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Veronica Lewis and I wrote a guide to _VeasyGuide_ for Paths to Technology at Perkins School for the Blind. It shows how to watch lecture videos with VeasyGuide's highlights and magnifier, with tips for teaching students to use it. Read [VeasyGuide: free accessible video lecture tool](https://www.perkins.org/resource/veasyguide-free-accessible-video-lecture-tool/). 📺
+Veronica Lewis wrote a guide to _VeasyGuide_ for Paths to Technology at Perkins School for the Blind, with input and assistance from me. It shows how to watch lecture videos with VeasyGuide's highlights and magnifier, with tips for teaching students to use it. Read [VeasyGuide: free accessible video lecture tool](https://www.perkins.org/resource/veasyguide-free-accessible-video-lecture-tool/). 📺

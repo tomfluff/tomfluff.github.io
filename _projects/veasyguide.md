@@ -9,7 +9,7 @@ paper: https://doi.org/10.1145/3663547.3746372
 github: https://github.com/tomfluff/veasyguide
 video: https://www.youtube.com/watch?v=uhpuVLW6RN0
 venue: "ASSETS '25"
-award: Honorable Mention
+award: Best Paper Honorable Mention
 kind: research
 importance: 2
 ---

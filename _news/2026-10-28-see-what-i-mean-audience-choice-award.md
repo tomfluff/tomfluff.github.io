@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Our poster _See What I Mean_ won the Audience Choice Best Poster Award at ASSETS 2026! 🎉
+Our poster _See What I Mean_ won the [Audience Choice Best Poster Award](https://assets26.sigaccess.org/updates.html) at ASSETS 2026! 🎉

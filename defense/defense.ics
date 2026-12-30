@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Yotam Sechayk//PhD Defense//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:phd-defense-20270118@sechayk.com
+DTSTAMP:20261229T080000Z
+DTSTART:20270118T010000Z
+DTEND:20270118T030000Z
+SUMMARY:PhD Defense: Yotam Sechayk
+LOCATION:Zoom
+DESCRIPTION:Visual Communication for Low-Vision Information Access\nThe pre
+ sentation is in English.\n\nThe Zoom link is in the invitation email. If y
+ ou do not have it\, write to yotam@sechayk.com
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:PhD Defense: Yotam Sechayk
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,835 @@
+---
+# PhD defense invitation. The bands break out of the site's text column to fill the
+# window; all styles are scoped to .defense so the site's header and footer keep their
+# own. The calendar file is defense/defense.ics; the pictures are in assets/img/defense/.
+layout: default
+title: PhD defense
+description: "Visual Communication for Low-Vision Information Access. January 18, 2027, 10:00 in Tokyo (January 17 in the evening in the US). On Zoom, in English."
+permalink: /defense/
+# Optional improvements to the invitation page. Set one to false to switch it off, or
+# delete its line and its {% if %} block below to remove it for good. With all of them
+# false, the page shows only the original invitation.
+improvements:
+  visible_calendar_labels: true
+  time_zone_name: true
+  keyboard_time_chart: true
+  after_the_defense: true
+  background_reading: true
+# Improvement "social_card": the picture shown when someone shares the link. Delete this
+# line to go back to the site's general card.
+og_image: /assets/img/defense/social-card.png
+---
+
+{% assign imp = page.improvements %}
+<style>
+  body {
+    overflow-x: clip;
+  }
+  .defense {
+    --bg: var(--global-bg-color);
+    --ink: var(--global-text-color);
+    --link: var(--global-theme-color);
+    --line: var(--global-divider-color);
+    --field: #3d1280;
+    --hi: #ffd60a;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-top: -3rem;
+  }
+  .defense * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .defense .band {
+    margin-inline: calc(50% - 50vw);
+    padding: clamp(28px, 4.5vw, 56px) max(5vw, 20px, env(safe-area-inset-right)) clamp(28px, 4.5vw, 56px) max(5vw, 20px, env(safe-area-inset-left));
+  }
+  .defense .in {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .defense h1,
+  .defense h2,
+  .defense h3 {
+    font-family: inherit;
+    color: inherit;
+    line-height: 1.12;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .defense h2 {
+    font-size: clamp(1.5rem, 2.4vw, 1.75rem);
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .defense h3 {
+    font-size: 1.125rem;
+    font-weight: 800;
+  }
+  .defense p {
+    margin: 0 0 14px;
+    max-width: 66ch;
+  }
+  .defense a {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .defense img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  .defense :focus-visible {
+    outline: 4px solid var(--hi);
+    outline-offset: 3px;
+  }
+  .defense [hidden] {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .defense *,
+    .defense *::before,
+    .defense *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  /* Printing drops background colours by default, which left the white text of the
+     purple bands invisible on white paper. Keep the bands' colours when printing. */
+  @media print {
+    .defense .band {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .defense .cur,
+    .defense .tip {
+      display: none !important;
+    }
+    /* The yellow frame is placed for the screen's width, so on paper each bar marks
+       the defense itself, as on phones. The site's fixed menu would print over the page. */
+    .defense .band2,
+    body > header {
+      display: none !important;
+    }
+    .defense .bar::after {
+      content: "";
+      position: absolute;
+      left: 54.17%;
+      width: 8.33%;
+      inset-block: -3px;
+      border: 3px solid var(--hi);
+      border-radius: 5px;
+    }
+    .defense .chart,
+    .defense .three > div,
+    .defense .join .in {
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<div class="defense">
+  <style>
+    /* the site colours every p, div and heading with --global-text-color, so the purple bands set it to white */
+    .defense .hero {
+      --global-text-color: #fff;
+      background: var(--field);
+      color: #fff;
+    }
+    .defense .hero h1 {
+      overflow-wrap: break-word;
+      font-size: clamp(1.875rem, 4.4vw, 2.75rem);
+      font-weight: 800;
+      max-width: 34ch;
+    }
+    .defense .who {
+      font-size: 1.0625rem;
+      line-height: 1.45;
+      margin: 12px 0 22px;
+      opacity: 0.9;
+    }
+    .defense .when {
+      font-size: clamp(1.1875rem, 2vw, 1.375rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 0 0 4px;
+    }
+    .defense .mine {
+      font-size: 1.0625rem;
+      line-height: 1.5;
+      margin: 0 0 22px;
+      max-width: none;
+    }
+    .defense .late {
+      font-size: 0.9375rem;
+      margin: 0 0 12px;
+      opacity: 0.9;
+    }
+    .defense .mine b {
+      background: var(--hi);
+      color: #17121f;
+      padding: 1px 8px;
+      border-radius: 5px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .defense .btns {
+      display: flex;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 0 28px;
+      border: 2px solid #fff;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .defense .btns a {
+      flex: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.3;
+      text-decoration: none;
+      padding: 8px 12px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-right: 1px solid #ffffff59;
+    }
+    .defense .btns a:last-child {
+      border-right: 0;
+    }
+    .defense .btns a:focus-visible {
+      outline-offset: -4px;
+    }
+    .defense .btns .ic {
+      width: 1.375rem;
+      height: 1.375rem;
+      flex: none;
+    }
+    .defense .btns .add {
+      background: #fff;
+      color: #3d1280;
+      font-size: 0.9375rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+    }
+    .defense .btns a:hover {
+      background: #ffffff26;
+    }
+    .defense .chart {
+      position: relative;
+      --n: 10.5rem;
+      font-size: 0.9375rem;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .defense .row {
+      display: grid;
+      grid-template-columns: var(--n) minmax(0, 1fr) 7.5rem;
+      gap: 14px;
+      align-items: center;
+      margin: 0;
+      padding: 5px 0;
+      line-height: 1.25;
+    }
+    .defense .row b {
+      font-weight: 600;
+    }
+    .defense .row span:last-child {
+      font-weight: 800;
+      text-align: right;
+    }
+    .defense .bar {
+      position: relative;
+      height: 24px;
+      border-radius: 4px;
+      background: #8a6cc4;
+    }
+    .defense .sky {
+      position: absolute;
+      inset: 0 auto;
+      background-position: center;
+      background-size: 2rem 0.8rem;
+      background-repeat: space no-repeat;
+    }
+    .defense .sky.sun {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-192 0 640 256%22%3E%3Cpath fill=%22%233d1280%22 fill-opacity=%220.3%22 d=%22M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z%22/%3E%3C/svg%3E");
+    }
+    .defense .sky.moon {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-192 0 640 256%22%3E%3Cpath fill=%22%23cbb6f5%22 fill-opacity=%220.38%22 d=%22M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z%22/%3E%3C/svg%3E");
+    }
+    .defense .band2 {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border: 3px solid var(--hi);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .defense .cur {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #fff;
+      pointer-events: none;
+    }
+    .defense .tip {
+      position: absolute;
+      background: #fff;
+      color: #17121f;
+      border: 3px solid var(--hi);
+      border-radius: 7px;
+      padding: 4px 12px;
+      font-weight: 800;
+      pointer-events: none;
+      max-width: 100%;
+      line-height: 1.3;
+      z-index: 2;
+    }
+    .defense .note {
+      font-size: 0.875rem;
+      margin: 12px 0 0;
+      opacity: 0.85;
+    }
+    @media (max-width: 720px) {
+      .defense .btns a {
+        padding: 8px 13px;
+        min-height: 48px;
+      }
+      .defense .btns .ic {
+        width: 1.625rem;
+        height: 1.625rem;
+      }
+      .defense .btns span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 760px) {
+      .defense .row {
+        grid-template-columns: minmax(min-content, 1fr) fit-content(60%);
+        gap: 3px 12px;
+        padding: 7px 0;
+      }
+      .defense .row .bar {
+        grid-row: 2;
+        grid-column: 1/3;
+        height: 18px;
+      }
+      .defense .band2 {
+        display: none;
+      }
+      .defense .bar::after {
+        content: "";
+        position: absolute;
+        left: 54.17%;
+        width: 8.33%;
+        inset-block: -3px;
+        border: 3px solid var(--hi);
+        border-radius: 5px;
+      }
+    }
+  </style>
+  <div class="band hero">
+    <div class="in">
+      <h1>Visual Communication for <span style="white-space: nowrap">Low-Vision</span> Information Access</h1>
+      <p class="who">PhD defense of Yotam Sechayk, The University of Tokyo</p>
+      <p class="when"><time datetime="2027-01-18T10:00+09:00">Monday, January 18, 2027, 10:00 to 12:00 in Tokyo</time></p>
+      {% if imp.after_the_defense %}
+      <!-- Improvement "after_the_defense": a line that appears while the defense is on and after it is over (script at the end of the page) -->
+      <style>
+        .defense .status {
+          display: inline-block;
+          background: var(--hi);
+          color: #17121f;
+          font-weight: 800;
+          font-size: 1.0625rem;
+          padding: 2px 10px;
+          border-radius: 5px;
+          margin: 6px 0 14px;
+        }
+      </style>
+      <p class="status" id="status" role="status" hidden></p>
+      {% endif %}
+      <p class="late">We may start a few minutes late.</p>
+      <p class="mine" id="mine">On Zoom, in English.</p>
+      <div class="btns" role="group" aria-labelledby="add">
+        <h2 class="add" id="add">Add to your calendar</h2>
+        <a
+          href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=PhD%20Defense%3A%20Yotam%20Sechayk&amp;dates=20270118T010000Z%2F20270118T030000Z&amp;details=Visual%20Communication%20for%20Low-Vision%20Information%20Access%0AThe%20presentation%20is%20in%20English.%0A%0AThe%20Zoom%20link%20is%20in%20the%20invitation%20email.%20If%20you%20do%20not%20have%20it%2C%20write%20to%20yotam%40sechayk.com&amp;location=Zoom"
+          title="Google Calendar"
+          ><svg class="ic" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
+            <path
+              d="M228,128a100,100,0,1,1-22.86-63.64,12,12,0,0,1-18.51,15.28A76,76,0,1,0,203.05,140H128a12,12,0,0,1,0-24h88A12,12,0,0,1,228,128Z"
+            /></svg
+          ><span>Google Calendar</span></a
+        >
+        <a
+          href="https://outlook.office.com/calendar/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&amp;rru=addevent&amp;subject=PhD%20Defense%3A%20Yotam%20Sechayk&amp;startdt=2027-01-18T01%3A00%3A00Z&amp;enddt=2027-01-18T03%3A00%3A00Z&amp;body=Visual%20Communication%20for%20Low-Vision%20Information%20Access%3Cbr%3EThe%20presentation%20is%20in%20English.%3Cbr%3E%3Cbr%3EThe%20Zoom%20link%20is%20in%20the%20invitation%20email.%20If%20you%20do%20not%20have%20it%2C%20write%20to%20yotam%40sechayk.com&amp;location=Zoom"
+          title="Outlook"
+          ><svg class="ic" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
+            <path
+              d="M124,128a36,36,0,1,0-36,36A36,36,0,0,0,124,128Zm-48,0a12,12,0,1,1,12,12A12,12,0,0,1,76,128Zm148-28H212V32a12,12,0,0,0-12-12H104A12,12,0,0,0,92,32V56H36A20,20,0,0,0,16,76V180a20,20,0,0,0,20,20H68v16a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V112A12,12,0,0,0,224,100Zm-52.45,68L212,136.54v62.92ZM116,44h72v80.8l-28,21.78V76a20,20,0,0,0-20-20H116ZM40,80h96v96H40ZM92,200h48a20,20,0,0,0,18.28-11.92L189,212H92Z"
+            /></svg
+          ><span>Outlook</span></a
+        >
+        <a href="{{ '/defense/defense.ics' | relative_url }}" title="Calendar file (.ics)"
+          ><svg class="ic" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor">
+            <path
+              d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Zm112-52a12,12,0,0,1-12,12H140v12a12,12,0,0,1-24,0V164H104a12,12,0,0,1,0-24h12V128a12,12,0,0,1,24,0v12h12A12,12,0,0,1,164,152Z"
+            /></svg
+          ><span>Calendar file (.ics)</span></a
+        >
+      </div>
+      {% if imp.visible_calendar_labels %}
+      <!-- Improvement "visible_calendar_labels": on narrow screens and when zoomed in, the calendar buttons stack and keep their names instead of shrinking to icons -->
+      <style>
+        @media (max-width: 720px) {
+          .defense .btns {
+            flex-direction: column;
+            width: 100%;
+            max-width: 24rem;
+          }
+          .defense .btns a {
+            border-right: 0;
+            border-top: 1px solid #ffffff59;
+          }
+          .defense .btns span {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: visible;
+            clip-path: none;
+            white-space: normal;
+          }
+        }
+      </style>
+      {% endif %}
+      <div class="chart" id="chart" role="group" aria-label="Start time in different time zones">
+        <div class="row" data-z="America/Los_Angeles">
+          <b>US West Coast (PT)</b>
+          <div class="bar"></div>
+          <span>Sun, 5:00 PM</span>
+        </div>
+        <div class="row" data-z="America/New_York">
+          <b>US East Coast (ET)</b>
+          <div class="bar"></div>
+          <span>Sun, 8:00 PM</span>
+        </div>
+        <div class="row" data-z="Europe/London">
+          <b>UK and Ireland (GMT)</b>
+          <div class="bar"></div>
+          <span>Mon, 1:00 AM</span>
+        </div>
+        <div class="row" data-z="Europe/Berlin">
+          <b>Central Europe (CET)</b>
+          <div class="bar"></div>
+          <span>Mon, 2:00 AM</span>
+        </div>
+        <div class="row" data-z="Asia/Tokyo">
+          <b>Japan (JST)</b>
+          <div class="bar"></div>
+          <span>Mon, 10:00 AM</span>
+        </div>
+        <div class="band2" id="frame" hidden></div>
+        <div class="cur" id="cur" hidden></div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <p class="note">Yellow marks the defense, and dark areas are night.</p>
+      {% if imp.keyboard_time_chart %}
+      <!-- Improvement "keyboard_time_chart": the chart's hour-by-hour times can be read with the arrow keys and a screen reader (script at the end of the page) -->
+      <style>
+        .defense .keys {
+          display: none;
+          font-size: 0.9375rem;
+          margin: 8px 0 0;
+        }
+        .defense .chart:focus ~ .keys {
+          display: block;
+        }
+        .defense .vh {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+      </style>
+      <p class="keys" id="chart-keys">Left and right arrows change the hour, up and down change the time zone.</p>
+      <p class="vh" id="chart-say" aria-live="polite"></p>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    .defense .about {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 48px;
+    }
+    @media (max-width: 860px) {
+      .defense .about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+    }
+  </style>
+  <section class="band">
+    <div class="in about">
+      <h2>About the talk</h2>
+      <div>
+        <p>
+          Visual information often derives its meaning from the relationships between its elements. For people with low vision, the overview, the
+          focus, the details, and the context can be difficult to access under the same viewing conditions.
+        </p>
+        <p>
+          In this talk, I present my research on redesigning visual communication so that people with low vision can access these aspects while
+          relying on their own vision. I present three systems, each shaped by people with low vision.
+        </p>
+        <p>I conclude with a direction I call ability-based AI, where interactions with AI are based on people's abilities and support them.</p>
+        {% if imp.background_reading %}
+        <!-- Improvement "background_reading": a link to the blog post that already introduces this research -->
+        <p>
+          For a longer read, see my blog post
+          <a href="{% post_url 2026-11-01-uist-2026-doctoral-symposium %}">Visual Communication for Low-Vision Information Access</a>.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .defense .sys {
+      border-top: 2px solid var(--line);
+    }
+    .defense .three {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 34px;
+    }
+    .defense .three img {
+      width: 100%;
+      aspect-ratio: 1.6;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .defense .three p a {
+      display: inline-block;
+      padding: 8px 0;
+    }
+    .defense .join p a {
+      padding: 10px 0;
+    }
+    .defense .three .dk {
+      background: #0d1014;
+    }
+    .defense .three p {
+      margin: 6px 0;
+      font-size: 0.9375rem;
+    }
+    @media (max-width: 860px) {
+      .defense .three {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+      .defense .three img {
+        aspect-ratio: auto;
+      }
+    }
+  </style>
+  <section class="band sys">
+    <div class="in">
+      <h2>The three systems</h2>
+      <div class="three">
+        <div>
+          <img
+            class="dk"
+            src="{{ '/assets/img/defense/veasyguide.jpg' | relative_url }}"
+            width="1200"
+            height="600"
+            loading="lazy"
+            alt="The VeasyGuide video player. A lecture slide shows a path drawn by the instructor, marked with a magnifier icon, and a list of detected moments is on the right."
+          />
+          <h3>Knowing where to look</h3>
+          <p>VeasyGuide highlights and magnifies what an instructor points at, marks, or sketches in a video.</p>
+          <p><a href="https://veasyguide.github.io/">Try VeasyGuide</a></p>
+        </div>
+        <div>
+          <img
+            src="{{ '/assets/img/defense/on-cursor.png' | relative_url }}"
+            width="932"
+            height="410"
+            loading="lazy"
+            alt="Two monitors showing a bar chart under screen magnification. On the left, the axis values and the legend appear next to the cursor. On the right, a small overview of the whole chart appears next to the cursor."
+          />
+          <h3>Keeping the context close</h3>
+          <p>On-Cursor Visual Context brings the axes, the legend, and the overview of a chart to the cursor.</p>
+          <p><a href="https://visual-context.github.io/">See On-Cursor Visual Context</a></p>
+        </div>
+        <div>
+          <img
+            src="{{ '/assets/img/defense/shared-view.png' | relative_url }}"
+            width="1200"
+            height="745"
+            loading="lazy"
+            alt="A magnified bar chart with a yellow mark where the reader points. Beside it, a chat with an AI assistant about that point."
+          />
+          <h3>Sharing the view with AI</h3>
+          <p>An AI assistant receives the part of the chart that the reader sees and points at.</p>
+          <p><a href="{{ '/posters/see-what-i-mean/' | relative_url }}">See the ASSETS 2026 poster</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .defense .join {
+      --global-text-color: #fff;
+      background: var(--field);
+      color: #fff;
+      margin-bottom: -1px;
+    }
+    .defense .join a {
+      color: var(--hi);
+    }
+    .defense .join .in {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 180px;
+      gap: 48px;
+      align-items: center;
+    }
+    .defense .join img {
+      border-radius: 50%;
+      width: 180px;
+    }
+    @media (max-width: 760px) {
+      .defense .join .in {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .defense .join img {
+        width: 120px;
+      }
+    }
+  </style>
+  <section class="band join" id="join">
+    <div class="in">
+      <div>
+        <h2>How to join</h2>
+        <p>
+          The Zoom link is in the invitation email. If you do not have it, write to me at
+          <a href="mailto:yotam@sechayk.com?subject=Zoom%20link%20for%20your%20defense">yotam@sechayk.com</a>.
+        </p>
+        <p>If anything would make the talk more accessible for you, please let me know.</p>
+      </div>
+      <img
+        src="{{ '/assets/img/defense/yotam.jpg' | relative_url }}"
+        width="512"
+        height="512"
+        loading="lazy"
+        alt="Yotam Sechayk, smiling and looking to the side, with autumn leaves behind him."
+      />
+    </div>
+  </section>
+</div>
+
+<script>
+  {
+    const START = Date.UTC(2027, 0, 18, 1),
+      END = Date.UTC(2027, 0, 18, 3),
+      A = Date.UTC(2027, 0, 17, 12),
+      DAY = 864e5,
+      H = 36e5;
+    const $ = (i) => document.getElementById(i),
+      chart = $("chart"),
+      rows = [...chart.querySelectorAll(".row")];
+    const fmt = (t, z, o) => new Intl.DateTimeFormat("en-US", { timeZone: z, ...o }).format(t);
+    const hour = (t, z) => +fmt(t, z, { hour: "numeric", hourCycle: "h23" });
+    let mine;
+    try {
+      mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      fmt(START, mine, {});
+    } catch (e) {
+      mine = null;
+    }
+    if (mine) {
+      const p = $("mine"),
+        b = document.createElement("b");
+      b.textContent = fmt(START, mine, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+      p.replaceChildren("Where you are, it starts on ", b, ". On Zoom, in English.");
+    }
+    for (const r of rows) {
+      const z = r.dataset.z,
+        s = [];
+      for (let i = 0; i < 48; i++) {
+        const h = hour(A + (i * H) / 2, z),
+          c = h >= 22 || h < 7 ? "#1d0647" : "#a98be0";
+        s.push(`${c} ${i / 0.48}% ${(i + 1) / 0.48}%`);
+      }
+      const bar = r.querySelector(".bar");
+      bar.style.background = `linear-gradient(90deg,${s.join()})`;
+      const night = (i) => {
+        const h = hour(A + (i * H) / 2, z);
+        return h >= 22 || h < 7;
+      };
+      for (let i = 0, j; i < 48; i = j) {
+        for (j = i + 1; j < 48 && night(j) === night(i);) j++;
+        if (j - i < 4) continue;
+        const e = document.createElement("i");
+        e.className = "sky " + (night(i) ? "moon" : "sun");
+        e.style.left = i / 0.48 + "%";
+        e.style.width = (j - i) / 0.48 + "%";
+        bar.append(e);
+      }
+    }
+    const box = () => {
+      const c = chart.getBoundingClientRect(),
+        b = rows[0].querySelector(".bar").getBoundingClientRect();
+      return { l: b.left - c.left, w: b.width, x: c.left, y: c.top, cw: c.width };
+    };
+    const place = () => {
+      const g = box(),
+        f = $("frame");
+      f.style.left = g.l + (g.w * (START - A)) / DAY + "px";
+      f.style.width = (g.w * (END - START)) / DAY + "px";
+      f.hidden = false;
+    };
+    const ro = new ResizeObserver(place);
+    ro.observe(chart);
+    const off = () => {
+      $("cur").hidden = $("tip").hidden = true;
+    };
+    const move = (e) => {
+      const g = box(),
+        x = e.clientX - g.x - g.l,
+        r = rows.find((q) => {
+          const b = q.getBoundingClientRect();
+          return e.clientY >= b.top && e.clientY <= b.bottom;
+        });
+      if (!r || x < 0 || x > g.w) return off();
+      const t = A + (Math.round((x / g.w) * 48) * H) / 2,
+        tip = $("tip"),
+        c = $("cur");
+      tip.textContent = `${r.querySelector("b").textContent}: ${fmt(t, r.dataset.z, { weekday: "short", hour: "numeric", minute: "2-digit" })}`;
+      c.hidden = tip.hidden = false;
+      c.style.left = g.l + x + "px";
+      const w = tip.offsetWidth,
+        y = e.clientY - g.y;
+      tip.style.left = Math.max(0, Math.min(g.cw - w, g.l + x + 16 + w > g.cw ? g.l + x - w - 16 : g.l + x + 16)) + "px";
+      tip.style.top = (y > 52 ? y - 50 : y + 24) + "px";
+    };
+    chart.addEventListener("pointermove", move);
+    chart.addEventListener("pointerdown", move);
+    chart.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") off();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!chart.contains(e.target)) off();
+    });
+  }
+</script>
+
+{% if imp.time_zone_name %}
+<!-- Improvement "time_zone_name": names the visitor's time zone after their start time, so they can tell it is their own time -->
+<script>
+  {
+    const b = document.querySelector("#mine b");
+    if (b) {
+      try {
+        const zone = new Intl.DateTimeFormat("en-US", { timeZoneName: "long" })
+          .formatToParts(Date.UTC(2027, 0, 18, 1))
+          .find((part) => part.type === "timeZoneName");
+        if (zone) b.after(` (${zone.value})`);
+      } catch (e) {}
+    }
+  }
+</script>
+{% endif %} {% if imp.keyboard_time_chart %}
+<!-- Improvement "keyboard_time_chart": arrow keys move the chart's time marker, and a screen reader hears the time in each time zone -->
+<script>
+  {
+    const START = Date.UTC(2027, 0, 18, 1),
+      END = Date.UTC(2027, 0, 18, 3),
+      A = Date.UTC(2027, 0, 17, 12),
+      DAY = 864e5,
+      STEP = 18e5;
+    const chart = document.getElementById("chart"),
+      say = document.getElementById("chart-say"),
+      rows = [...chart.querySelectorAll(".row")];
+    let row = 0,
+      t = START;
+    chart.tabIndex = 0;
+    chart.setAttribute("aria-describedby", "chart-keys");
+    // Reuse the chart's own pointer handling: a pointer event at the row's middle and the time's position shows the marker and the label
+    const show = () => {
+      const bar = rows[row].querySelector(".bar").getBoundingClientRect(),
+        box = rows[row].getBoundingClientRect();
+      chart.dispatchEvent(
+        new PointerEvent("pointermove", { clientX: bar.left + (bar.width * (t - A)) / DAY, clientY: box.top + box.height / 2, bubbles: true })
+      );
+      const z = rows[row].dataset.z,
+        h = +new Intl.DateTimeFormat("en-US", { timeZone: z, hour: "numeric", hourCycle: "h23" }).format(t),
+        time = new Intl.DateTimeFormat("en-US", { timeZone: z, weekday: "long", hour: "numeric", minute: "2-digit" }).format(t);
+      let text = `${rows[row].querySelector("b").textContent}: ${time}`;
+      if (t >= START && t < END) text += ", during the defense";
+      if (h >= 22 || h < 7) text += ", night";
+      say.textContent = text;
+    };
+    const hide = () => {
+      document.getElementById("cur").hidden = document.getElementById("tip").hidden = true;
+    };
+    chart.addEventListener("focus", show);
+    chart.addEventListener("blur", hide);
+    chart.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") t = Math.max(A, t - STEP);
+      else if (e.key === "ArrowRight") t = Math.min(A + DAY, t + STEP);
+      else if (e.key === "ArrowUp") row = Math.max(0, row - 1);
+      else if (e.key === "ArrowDown") row = Math.min(rows.length - 1, row + 1);
+      else if (e.key === "Home") t = START;
+      else if (e.key === "Escape") return hide();
+      else return;
+      e.preventDefault();
+      show();
+    });
+  }
+</script>
+{% endif %} {% if imp.after_the_defense %}
+<!-- Improvement "after_the_defense": while the defense is on, a line says so; once it is over, the line says it took place and the joining details are hidden -->
+<script>
+  {
+    const START = Date.UTC(2027, 0, 18, 1),
+      // the talk may start late or run over, so "happening now" lasts until 30 minutes after the planned end
+      OVER = Date.UTC(2027, 0, 18, 3, 30);
+    const status = document.getElementById("status");
+    const later = [".late", "#mine", ".btns", "#chart", ".note", "#join"].map((s) => document.querySelector(".defense " + s)).filter(Boolean);
+    const update = () => {
+      const now = Date.now();
+      if (now >= OVER) {
+        status.textContent = "This defense has already taken place.";
+        later.forEach((el) => (el.hidden = true));
+      } else if (now >= START) {
+        status.textContent = "The defense is happening now.";
+      } else return;
+      status.hidden = false;
+    };
+    update();
+    if (Date.now() < OVER) setInterval(update, 60000);
+  }
+</script>
+{% endif %}

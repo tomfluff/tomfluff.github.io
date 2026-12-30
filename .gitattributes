@@ -1,3 +1,5 @@
 # Use LF (Unix) line endings for every text file; Docker on Windows needs it for *.sh
 * text=auto eol=lf
 *.sh text eol=lf
+# Calendar files need CRLF line endings (RFC 5545): store them byte for byte
+*.ics -text

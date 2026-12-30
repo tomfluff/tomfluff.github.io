@@ -1,0 +1,62 @@
+[
+ {
+  "t": 0.0,
+  "title": "Introduction"
+ },
+ {
+  "t": 122.99,
+  "title": "Three boxes, and no server"
+ },
+ {
+  "t": 188.75,
+  "title": "Asking a model that already exists"
+ },
+ {
+  "t": 282.92,
+  "title": "Reading the layout with rules"
+ },
+ {
+  "t": 427.81,
+  "title": "Changing how I scored the results"
+ },
+ {
+  "t": 521.26,
+  "title": "A small model that never sees the picture"
+ },
+ {
+  "t": 704.98,
+  "title": "Learning from generated charts"
+ },
+ {
+  "t": 855.34,
+  "title": "Checking progress on real charts"
+ },
+ {
+  "t": 956.01,
+  "title": "Fitting it into a web page"
+ },
+ {
+  "t": 1092.79,
+  "title": "How well it works"
+ },
+ {
+  "t": 1258.47,
+  "title": "Where it still fails, and why"
+ },
+ {
+  "t": 1510.1,
+  "title": "Figures with several charts"
+ },
+ {
+  "t": 1666.88,
+  "title": "Checking the answer"
+ },
+ {
+  "t": 1690.58,
+  "title": "If you want to go deeper"
+ },
+ {
+  "t": 1717.6,
+  "title": "Conclusion"
+ }
+]

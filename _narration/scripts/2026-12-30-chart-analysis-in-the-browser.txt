@@ -1,0 +1,307 @@
+# Introduction
+
+[title] How I Fit a Chart Layout Detector in the Browser, in Under 13 megabytes.
+
+By Yotam Sechayk. December 30, 2026.
+
+<pause 1.2>
+
+[body] A chart spreads its meaning over the whole picture. The bar I want to read is in one place, the numbers that give it a value are at the edge, and the legend that gives it a name is often in a corner. I have albinism and low vision, and I read charts with magnification. Once a chart is large enough for me to read, the axes and the legend are usually somewhere outside my view.
+
+Our CHI twenty twenty-six paper brings that context to the cursor. With Dynamic Context, the nearest axis labels and the legend follow the pointer, so I can read a value without leaving the place I'm looking at. You can try it in your browser.
+
+[describe] Screenshot: A magnified area chart of girls' names in the app. The chart is dimmed except for a square around the cursor, which holds crosshairs, a strip with the nearest values, a strip with the nearest years, and the legend. Caption: Dynamic Context on an uploaded chart. The strips with the values, the years and the legend are cut out of the chart and shown around the cursor. The app found all three by itself.
+
+[body] However, the app can only bring the axes and the legend to the cursor if it knows where they are. For the example charts, we had marked them in advance. For a chart you upload, you had to draw three boxes yourself.
+
+The app now finds the axes and the legend on its own, inside the browser, so your chart is never sent to a server. Everything it needs for this is a download of just under 13 megabytes. That includes a model that finds the text, a small model I trained to decide which text belongs to the axes and the legend, a model that reads the names of the axes, and the software that runs all three.
+
+An earlier version needed about 275 megabytes just for the model that finds the text, so at first it wasn't small enough. Even an established detector from NVIDIA, which scores about the same on real charts when it runs on a graphics card, would be a download of about 57 megabytes. This post is about how I got it to fit, what I tried that didn't work, and where it still goes wrong.
+
+<pause 1.5>
+
+# Three boxes, and no server
+
+[title] Three boxes, and no server.
+
+[body] The task sounds small. Given a picture of a chart, return up to three boxes: one around the labels of the horizontal axis, one around the labels of the vertical axis, and one around the legend. If a part doesn't exist, the answer has to be "none", because a pie chart has no axes and many charts have no legend.
+
+[describe] Screenshot: The upload dialog of the app. The chart has a red box around the vertical axis labels, a blue box around the years and a green box around the legend. The blue box is selected and has small handles for changing its size. Caption: The upload dialog after pressing "Detect automatically". Any box can be moved, resized or redrawn by hand.
+
+[body] The limits came from where the app lives. It is a static page on GitHub Pages, which can't run a large model for its visitors, and I didn't want people to upload their charts to a service just to be able to read them. Everything therefore has to be small enough to download, and fast enough to run on an ordinary computer without a graphics card.
+
+<pause 1.5>
+
+# Asking a model that already exists
+
+[title] Asking a model that already exists.
+
+[body] The obvious first attempt was to take an existing model and ask it where the axes and the legend are. Many recent models accept a question in words and answer with a box. I tried 16 of them, including Florence-2, OWLv2 and several small vision-language models, on 90 charts.
+
+No model got all three parts right on more than 6 percent of the charts. Five of the 90 charts have no axes and no legend, so a model that never finds anything also gets 6 percent.
+
+The failure had a useful side, though. Florence-2 could not tell me which text was the axis, but it was very good at finding the text. When I passed its text boxes to a set of simple rules, 67 percent of the charts came out right. With a much smaller text detector and the same rules, it was 78 percent.
+
+[describe] Table: Results on the same 90 charts. The best of the 16 models, asked for the parts, got 6 percent right. Florence-2 with rules, at 275 megabytes, got 67 percent. The small detector with rules, at 10 megabytes, got 78 percent. Caption: The sizes are approximate downloads. Some of the charts were also used to develop the rules, so 78 percent is an optimistic number.
+
+[body] Existing models can already find the text in a chart, so what I still needed was a way to decide which text belongs to the axes and which to the legend. Florence-2 was also too slow for this, at about 20 seconds per chart without a graphics card.
+
+<pause 1.5>
+
+# Reading the layout with rules
+
+[title] Reading the layout with rules.
+
+[body] People had worked on this long before the current models. ReVision recovered data from pictures of charts in 2011. FigureSeer used the regular layout of axes and legends to read figures in research papers. Poco and Heer first find the text in a chart, then give each piece a role, and work out the axes and the legend from there.
+
+That last idea fits the browser well, because each step can be small. The app therefore splits the work into three parts. A text detector finds where there is text, without reading it. Then rules, or later a small model, decide what each piece of text is for. At the end, a text reader reads only the names of the axes, so that the app can show them at the cursor.
+
+For the first part I used the smallest detector of the PaddleOCR project, a file of 1.8 megabytes. Then came rules that say what an axis looks like. Its labels line up. They are evenly spaced, they span the chart, and they all face the same thing at the same distance.
+
+To learn which of these rules matter, I switched them off one at a time.
+
+[describe] Bar chart: What each rule is worth, in points lost when it is switched off. Cutting lines of text into labels is worth 12 points, and the option to say "no such axis" 11.3. Checking that the labels are evenly spaced is worth the least, 3.3. Caption: Percentage points lost when one rule is switched off and the rest are kept, on 150 real charts. The full set of rules got 82.0 percent of these charts right. The rules were designed on the same charts, so the numbers show which rules matter and not how well they do on new charts.
+
+[body] The rule that mattered most cuts a line of text into separate labels. A text detector often returns a whole legend, such as "square 2013, square 2014, square 2015", as a single line of text. Unless that line is cut into its entries, there is no legend to find.
+
+The second most valuable rule is the option to say no. Without it, the method finds the best axis in every chart, including the charts that have none.
+
+The rules had a ceiling, however. On 80 charts from scientific papers, I replaced the text detector's boxes with perfect ones. The share of correct charts rose only from 70 percent to 75 percent. Most of the remaining errors came from the rules themselves, and a new rule often covered only one more layout.
+
+<pause 1.5>
+
+# Changing how I scored the results
+
+[title] Changing how I scored the results.
+
+[body] Boxes are usually compared by overlap, which is the area two boxes share divided by the area they cover together. A strip of axis labels is long and very thin, so a few extra pixels in height change its overlap a lot. The app, however, adds a margin of 8 pixels around each axis strip before it shows it, so a box that is a few pixels too small can still show every label in full.
+
+[describe] Diagram: Two made-up answers. On the left, a box is taller than a row of year labels, but the app would show every year in full. On the right, a box covers only the upper part of slanted month names, and the app would cut the longer names off. Caption: Two answers I made up to show the problem. A common cut-off for a correct box is an overlap of 50 percent. By that rule the answer for the years is wrong and the one for the months is correct, although only the years are complete at the cursor.
+
+[body] My own first rules for scoring had a similar problem, because they judged boxes almost to the pixel and ignored that margin. I replaced them with one question: if the app used these boxes, would it show the right labels, complete, wherever the cursor is? A chart counts as right only if this holds for all of its parts, and if the app shows nothing for the parts that don't exist.
+
+The new score gave a different ranking. On the same 189 charts, with the same predictions, a large detector went from 14.3 points behind my rules to 8.5 points ahead of them. Its boxes would have shown people the right labels on more of the charts all along, and the old score hid that.
+
+<pause 1.5>
+
+# A small model that never sees the picture
+
+[title] A small model that never sees the picture.
+
+[body] The rules already reduced a chart to a set of text boxes and measured things about them. What if a model learned the decision, and only the decision?
+
+This is the method the app calls "Accurate". You can step through it on one of the app's example charts.
+
+[describe] Figure with steps: A stacked area chart of three girls' names from 2009 to 2014. Each of its 22 pieces of text gets a box, and three larger boxes then mark the vertical axis labels, the horizontal axis labels and the legend. You can go through the steps on the article page.
+
+[body] The model is a small transformer. For every text box, it gets a row of 72 numbers that were measured on the picture beforehand. They say where the box is, how large it is, whether there is a line or a colour sample next to it, and how well it lines up with the other boxes. The model never gets the picture itself.
+
+It then compares every box with every other box. This suits the problem, because a label is rarely an axis label on its own. We can tell that "2012" is an axis label because "2011" and "2013" stand beside it. The model can't read the years, but it gets a row of similar boxes with even gaps between them.
+
+[describe] Figure: What the small model gets and what it decides, for the label 2012. First, some of its measurements, such as its size and the gaps to its neighbours. Second, lines that join it to all the other boxes. Third, the role of every box, by colour. Caption, shortened: A thicker line means that the model gives a box more weight. The model gives 2012 the role of a horizontal axis label with a probability of 97 percent.
+
+[body] For each pair of boxes, the model also gets 20 numbers about how the two relate to each other. The lines in the figure show how much it combines the boxes, and not why it decides. When I hid the other five years from it, "2012" still got the same role, and its own row of numbers already describes its neighbours. At the end, the model chooses one of 11 roles for each box, such as axis label, legend entry, title or "other". One extra row stands for the whole chart and answers a separate question: does this chart have a horizontal axis, a vertical axis and a legend at all?
+
+The app runs three copies of the model and averages their answers, for a reason that I explain below. Together they are a file of 3.8 megabytes.
+
+Working from measurements keeps the model this small, but it also means that the model doesn't know what the words say. This plays a part in some of the failures below.
+
+The model does clean up after the text detector. In the next chart, the detector took 11 of the 12 dots on the line for text. The model gave all 11 the role "other", so none of them ended up in an axis.
+
+[describe] Image: A line chart of the oil price in 2020 with a round dot for each month. Eleven of the twelve dots have a dark pink box around them. Caption: Dots that the text detector mistook for text. The small model rejected all of them.
+
+<pause 1.5>
+
+# Learning from generated charts
+
+[title] Learning from generated charts.
+
+[body] A model needs examples. For the model in the app, I only wanted training charts that I'm free to use, so they are all generated. Nine chart libraries, among them matplotlib, Vega-Lite, Plotly and ECharts, and two renderers written for this project drew charts with random data, fonts, colours, languages and layouts. Because the program draws the chart, it also knows where every label is. The model in the app learned from 15,315 of these charts and from no real chart. In them, the text detector found more than 370,000 boxes for it to learn from.
+
+[describe] Figure: The 15,315 generated training charts by type, with one example of each. Bars are the largest group, with 5,302 charts, followed by lines with 2,395, and scatter and bubble charts with 1,738. There are also pies, areas, heatmaps and figures with several charts. Caption, shortened: The data and the titles in them are invented.
+
+[body] I wanted the training set to be varied and not only large. About 9 percent of the charts have text in another language, such as Greek, Korean, Hebrew or Arabic. Nearly half have no legend, and one in eight has no axes.
+
+Each generated chart goes through the same text detector and the same measuring code that the app uses. The model therefore learns from the detector's real mistakes, such as merged labels and dots that look like text, and not from perfect boxes that it would never get in the browser.
+
+[describe] Diagram: Two rows of pictures. In training, a generated chart gets a box around each piece of text, and three small models learn from the true role of each box. In the browser, your chart gets the same kind of boxes, and the models choose the roles. Caption, shortened: In training, the program that drew the chart knows the true roles. In the browser, the trained models have to choose them.
+
+[body] This is the setup I trained the model with.
+
+[describe] Table: The training setup. The model is a transformer with four layers and about 560,000 parameters. It was trained for 12,000 steps with 32 charts each. That took 6 to 8 minutes for each copy, on an NVIDIA graphics card with 8 gigabytes of memory. The other details are on the article page.
+
+[body] The finished model is saved in the ONNX format, which can be opened outside of Python, including in a browser.
+
+<pause 1.5>
+
+# Checking progress on real charts
+
+[title] Checking progress on real charts.
+
+[body] As usual, I kept the charts for training, validation and testing apart. The training set is the 15,315 generated charts. For validation during development, I used generated charts that the model hadn't seen, and 150 real charts. The test set, with 338 other real charts, comes later in this post.
+
+I trained each version of the model three times, changing nothing but the random start.
+
+[describe] Table: Validation charts with all parts right. On generated charts, the first version got 89.4 percent and the version in the app 89.1 percent. On the 150 real charts, the first version got 78.0 percent and the version in the app 87.3 percent. Caption: Each number is the average of three training runs. The two versions were scored on different generated charts, and the second set was harder for the rules. The 150 real charts were the same both times.
+
+[body] The version in the app learned from almost six times as many charts, some of them with parts of a web page around them, and it trained for longer. On the generated charts, the two versions look the same. On the real charts, the score rises from 78.0 percent to 87.3 percent. Even for a model that learns only from generated charts, it was therefore essential to validate on real ones.
+
+The random start also mattered more than the generated charts showed. On them, the three runs of the first version were within 0.3 points of each other, but on the real charts they got 74.7 percent, 78.0 percent and 81.3 percent. That is why the app averages three copies.
+
+<pause 1.5>
+
+# Fitting it into a web page
+
+[title] Fitting it into a web page.
+
+[body] A method that works in a script still has to work in a browser tab. The app is written in TypeScript with React.
+
+[describe] Timeline: What happens in the browser when you press Detect automatically. Finding the text takes 0.57 seconds, choosing the roles 0.12 seconds, and reading the axis names 0.07 seconds. Caption, shortened: The times are medians from my desktop computer, without using its graphics card. The median of the whole run is 0.78 seconds.
+
+[body] Running the models. ONNX Runtime Web runs them as WebAssembly, a format for programs that run in the browser at close to normal speed. Using several processor threads would need special headers that GitHub Pages can't send, so each model runs on one.
+
+Keeping the page responsive. The analysis runs in a worker, a background thread of the browser, so the page keeps responding in the meantime.
+
+Downloading the files. "Accurate" downloads about 13 megabytes, and "Fast", the version with rules only, about 10 megabytes. This happens only when you first press the button, and the browser keeps the files for the next visit.
+
+Waiting. On my desktop computer, the first chart takes 2 to 3 seconds, because the models have to be loaded, and the following ones 0.7 to 0.8 seconds. I haven't measured a laptop or a phone.
+
+Two common ways to make a model smaller worked only in part. Storing its numbers in 8 bits made one detector I tried less than a third of the size, but it took 2.3 seconds instead of 0.4. Storing them in 16 bits works well for the small model, and that is how the app stores it. When I did the same to a text detector, however, it found only about half of the labels on a graphics card. I still don't know why. Since then I check whether a smaller file gives the same answers, and not only whether it runs.
+
+Even small things needed their own fix. The text reader kept putting spaces into vertical axis names, such as "Inhabitants in m, illions". No threshold on the gaps solved it, because some real spaces were narrower than the false ones. What worked was a list of English words: if the pieces form a word together and one of them isn't a word by itself, the app joins them.
+
+<pause 1.5>
+
+# How well it works
+
+[title] How well it works.
+
+[body] For the test I set aside 338 real charts, in two groups that I chose before I had any result.
+
+256 charts give the main result. They come from five sources: Statista, Our World in Data, the OECD, the Pew Research Center, and the VisAnatomy collection. I took the charts of the first four from the ChartQA dataset.
+
+The other 82 are reported separately, further down. They come from scientific papers and Excel files. One of the methods I compare with, a large detector from NVIDIA, names both of these sources as training data, so a comparison on them could favour it.
+
+No method was trained or adjusted on any of the 338 charts, and each method was scored on them once. I had AI mark the correct boxes, and kept this apart from the work on the methods.
+
+The five sources differ in size, from 30 charts to 103. I therefore calculated the percentage of right charts for each source and took the average of the five, so that each source counts equally.
+
+[describe] Chart: Results on 256 real charts from five sources, with 95 percent intervals. The table that follows has the same numbers.
+
+Table: The average of the five sources. The rules got 75.0 percent in their first version and 82.2 percent in the app, where they are called "Fast". The small model got 78.1 percent in its first version and 90.0 percent in the app, where it is called "Accurate". The large detector got 89.0 percent with a graphics card and 83.7 percent with the processor only. The intervals are on the article page.
+
+[body] For the intervals, I drew the charts of each source again at random 10,000 times, and took the middle 95 percent of the averages.
+
+The large detector is NVIDIA's Nemotron Graphic Elements, with my own rules to group what it finds. It is a very good model, but visitors would have to download about 57 megabytes, and without a graphics card it took 10 seconds or more per chart.
+
+There are two things to keep in mind when reading these numbers.
+
+"Accurate" against "Fast" was not a comparison I had planned before the test. On the 150 real validation charts, "Accurate" got 135 right and "Fast" got 137. These are plain counts and not averages over sources. The gap in the table describes this test and doesn't prove that one is better everywhere.
+
+The charts from Excel files were harder. Of the 82 charts in the second group, "Accurate" got 90.0 percent of the 40 from papers right, but only 76.2 percent of the 42 from Excel files.
+
+<pause 1.5>
+
+# Where it still fails, and why
+
+[title] Where it still fails, and why.
+
+[body] Most of what is left is about legends. On the five test sources, "Accurate" was right on 95.9 percent of the horizontal axes and 98.0 percent of the vertical axes, but on 90.9 percent of the legends, again as averages over the sources. It also showed a legend on 9 of the 141 charts that have none. An axis is a regular thing, while a legend can be anywhere and can look like almost anything.
+
+To see why it fails, I ran it on 260 generated charts that it hadn't been trained on, and on the app's 12 example charts. From the misses I picked six by hand, because each one shows a different kind of mistake, and followed them through each step. They show how the method can fail, but not how often. The box in each picture is what the app marked as the legend, except in the last one.
+
+[describe] Six pictures of charts, one for each mistake. They are described together with the explanations that follow.
+
+Picture one: A legend with three circles for 3.5, 3.0 and 2.5. The box holds the circles and numbers, but not the title above them.
+
+[body] One. The title is left out. This is one of the app's own example charts. The model gave the title the role "other". Without the title, you can't tell what the circle sizes mean. "Fast" gets this chart right, which is one reason it is still in the app.
+
+[describe] Picture two: A legend with two names, Display ads and Direct, each followed by a coloured dot. The box ends just before the last dot.
+
+[body] Two. The last colour is cut off. Here the colour samples come after the names. "Direct" has a sample on both sides, and my code always takes the left one, which belongs to "Display ads". This is a mistake in my code, not in the model.
+
+[describe] Picture three: A heatmap with a rainbow colour bar above it. The box holds the numbers under the bar, but not the bar itself.
+
+[body] Three. The numbers without the colours. The model correctly took the numbers for part of a colour bar. The bar itself has no text, so a separate piece of code looks for it, and that code didn't recognise this one.
+
+[describe] Picture four: The lower part of a scatter plot without a legend. The box is around the figure caption.
+
+[body] Four. A caption taken for a legend. The code that looks for colour samples took the small word "versus" for one. The caption then looked like two entries with a sample between them. The model can't correct this, because it doesn't know what the words say.
+
+[describe] Picture five: A pie chart with a row of five legend entries below it. The box holds the entries, and also the lower half of the pie.
+
+[body] Five. Half a pie in the legend. The text detector took a piece of the pie for text. The model gave it the role of a legend entry with a probability of 0.55, just above the limit of 0.5, and one wrong piece was enough to stretch the box.
+
+[describe] Picture six: A bar chart with its horizontal axis labels at the top, close together. There are boxes around the vertical axis and the legend, but none around the labels at the top.
+
+[body] Six. No horizontal axis at all. The labels stand so close together that they were read as one long line. The app doesn't accept a single label as an axis, so it dropped the axis.
+
+Several of these mistakes start outside the model, in the code that finds the text, looks for colours and puts the boxes together.
+
+"Fast" fails in its own ways. It needs a colour sample beside each name, so it finds no legend when the lines differ only in the shape of their markers. On 60 generated charts of this kind it found none of the legends, while "Accurate" found all 60. It is also easier to fool with links and icons.
+
+[describe] Image: A bar chart without a legend. A box is drawn around four links with icons in the corner of the page. Caption: "Fast" takes four links with icons for a legend. "Accurate" correctly finds none in this chart.
+
+[body] Some charts are a question of design more than of detection. When the names are written at the ends of the lines, is that a legend? Someone who has zoomed in on the other end of the chart can't see them, so I lean towards yes, but I haven't tested this with anyone.
+
+<pause 1.5>
+
+# Figures with several charts
+
+[title] Figures with several charts.
+
+[body] Figures in research papers often hold several charts side by side or on top of each other. "Accurate" and "Fast" return only one box for each axis, so on such a figure they have to pick one chart's axis, or join several into one.
+
+[describe] Two pictures of the same two bar charts side by side, each with its own vertical axis. Picture one: "Accurate" finds the vertical axis of the left chart only. Picture two: "Several charts" finds both.
+
+[body] For these figures, the app has a third choice called "Several charts". It is the same kind of small model, trained on the same generated charts, but it learned to mark the axis labels of every chart in the figure. While you move the cursor, the app picks the axis that belongs to that place.
+
+I tested it on 60 figures from research papers that it had never been tried on, and asked at how many cursor positions the app would show the correct axis. I had AI mark the correct axes twice, independently, and checked the result myself before the test. Some of the marked chart areas were slightly off, but moving their edges by up to 10 percent barely changed the results.
+
+[describe] Table: What the app shows at the cursor. "Accurate" shows the correct vertical axis at 54.0 percent of the positions, and "Several charts" at 88.7 percent. For the horizontal axis, it is 57.1 against 87.3 percent. "Accurate" shows another chart's vertical axis at 41.4 percent of the positions, and "Several charts" at 3.7 percent. For the horizontal axis, it is 36.8 against 5.4 percent. Caption: Averages over the figures. The rest are positions where the app would show no labels or no axis. Legends were not part of this test.
+
+[body] Showing another chart's axis is the most harmful of these mistakes, because the numbers look plausible, so I'm happy that it became much rarer.
+
+I also ran both on 100 figures with a single chart, and there "Several charts" failed the limit I had set. I had decided beforehand that at most 3 of them may get worse, but 6 did, while 2 got better. For this, I had AI compare pairs of pictures in random order, without telling it which method had drawn which boxes. Three of the six were tables or text that had been drawn like a chart, and neither method was correct on them. In the others, "Several charts" lost a part of an axis or drew one that isn't there.
+
+"Accurate" is therefore still the method the app starts with. If you choose "Several charts", it applies to that picture only, and the next one starts with your usual method again.
+
+<pause 1.5>
+
+# Checking the answer
+
+[title] Checking the answer.
+
+[body] Because the app can be wrong in many ways, it shows you what it found before using it. It draws the boxes, and you can move, resize or redraw any of them. I know that checking a box is also visual work, and for some people with low vision it can be tiring. Still, I'd rather show an uncertain answer as something to check than present it as a fact.
+
+<pause 1.5>
+
+# If you want to go deeper
+
+[title] If you want to go deeper.
+
+[body] These are the works I would start with.
+
+Poco and Heer for the idea of giving each piece of text a role. If you read only one, read this one.
+
+FigureSeer for reading axes and legends in research figures, and ReVision for where much of this started.
+
+Liao and colleagues for the kind of text detector the app uses.
+
+The code of the app, including the models, is on GitHub.
+
+<pause 1.5>
+
+# Conclusion
+
+[title] Conclusion.
+
+[body] I started out thinking that I needed a better model. Most of the progress came from other places: from asking a smaller question, from scoring what a person would see, and from looking at the charts that failed.
+
+If you have a chart that is hard to read, try it in the app. Open the Chart Library, choose "Upload your own", and press "Detect automatically". If it gets your chart wrong, I'd love to hear about it.
+
+The example charts in the app and in this post are based on VLAT and Mini-VLAT. We recreated them by hand. This project was done with help from AI (Claude). For example, it wrote the programs that drew the training charts, and it ran many of the tests.
+
+<pause 1.2>
+
+[title] End of article.

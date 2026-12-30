@@ -199,6 +199,191 @@ document.addEventListener("DOMContentLoaded", () => {
     new MutationObserver(schedule).observe(root, { attributes: true, attributeFilter: ["data-reading-aid"] });
   }
 
+  // The top bar's real height, for link jumps (_site.scss): under browser zoom it wraps.
+  const topBar = document.querySelector("body > header");
+  if (topBar) {
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--header-height", `${topBar.offsetHeight}px`);
+    }).observe(topBar);
+  }
+
+  // Jumps within a post, from either outline or a citation box. Lazy-loaded pictures on the
+  // way push the target further down, so for two seconds the page follows it, unless the
+  // reader scrolls, clicks or presses a key. Tocbot's own smooth scrolling on the side outline
+  // stops short for the same reason, so its links are kept from it and jump like any other.
+  document.addEventListener(
+    "click",
+    (event) => {
+      const link = event.target.closest("#toc-sidebar a, #table-of-contents a, .citation-box a");
+      const target = link?.getAttribute("href")?.startsWith("#") && document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!target) return;
+      if (link.closest("#toc-sidebar")) event.stopPropagation();
+      const jump = new AbortController();
+      const { signal } = jump;
+      document.addEventListener("load", () => target.scrollIntoView(), { capture: true, signal });
+      ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) => {
+        document.addEventListener(type, () => jump.abort(), { passive: true, signal });
+      });
+      setTimeout(() => jump.abort(), 2000);
+    },
+    true
+  );
+
+  // Citations in posts: selecting "(Chen et al., 2024)" opens the paper's details in a small
+  // box next to it, so readers keep their place. The box is filled from the post's list of
+  // references. Without a matching entry, or without this script, the link jumps to the list.
+  const citations = document.querySelectorAll('.post-content a.citation[href^="#"]');
+  if (citations.length) {
+    const box = document.createElement("div");
+    box.className = "citation-box";
+    box.id = "citation-box";
+    box.hidden = true;
+    box.tabIndex = -1;
+    box.setAttribute("role", "dialog");
+    document.body.appendChild(box);
+    let openLink = null;
+
+    const text = (entry, selector) => (entry.querySelector(selector)?.textContent || "").replace(/\s+/g, " ").trim();
+    const authorsOf = (entry) =>
+      text(entry, ".author")
+        .split(/,\s+and\s+|,\s+|\s+and\s+/)
+        .filter(Boolean);
+    const yearOf = (entry) => entry.closest("[data-year]")?.dataset.year;
+
+    // One link can stand for several papers, "(A et al., 2025; B et al., 2025)", but it only
+    // points to the first. The others are found by the first author's surname and the year.
+    const entriesOf = (link) => {
+      const first = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!first?.querySelector(".title")) return [];
+      const all = [...document.querySelectorAll("ol.bibliography .pub-body")];
+      const others = link.textContent
+        .replace(/[()]/g, "")
+        .split(";")
+        .slice(1)
+        .map((part) => {
+          const [, names, year] = part.trim().match(/^(.*?),?\s+(\d{4})[a-z]?$/) || [];
+          const surname = names?.split(/ et al\.?| & | and |, /)[0];
+          const matches = all.filter((entry) => surname && yearOf(entry) === year && authorsOf(entry)[0]?.endsWith(surname));
+          return matches.length === 1 ? matches[0] : null;
+        });
+      return [...new Set([first, ...others])].filter(Boolean);
+    };
+
+    const line = (className, content) => {
+      const p = document.createElement("p");
+      p.className = className;
+      p.textContent = content;
+      return p;
+    };
+
+    const paperOf = (entry) => {
+      const item = document.createElement("div");
+      item.className = "citation-box-paper";
+      item.append(line("citation-box-title", text(entry, ".title")));
+
+      const authors = authorsOf(entry);
+      const shown = authors.length > 4 ? [...authors.slice(0, 3), `${authors.length - 3} others`] : authors;
+      item.append(line("citation-box-authors", shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}` : shown[0]));
+
+      const paper = [...entry.querySelectorAll(".links a[href]")].find((a) => /doi\.org|arxiv\.org|\.pdf$/i.test(a.href));
+      const venue = text(entry, ".periodical").replace(/^In /, "");
+      item.append(line("citation-box-venue", /^\d{4}$/.test(venue) && /arxiv/i.test(paper?.href || "") ? `arXiv, ${venue}` : venue));
+
+      const links = document.createElement("p");
+      links.className = "citation-box-links";
+      const add = (label, href) => {
+        const a = document.createElement("a");
+        a.href = href;
+        a.textContent = label;
+        links.append(a);
+        return a;
+      };
+      if (paper) {
+        const a = add("Open the paper", paper.href);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      add("Go to the reference", `#${entry.id}`);
+      item.append(links);
+      return item;
+    };
+
+    // Below the citation, or above it when only that side has room. Inside the page's width.
+    const place = () => {
+      const lines = openLink.getClientRects();
+      const [top, bottom] = [lines[0].top, lines[lines.length - 1].bottom];
+      const header = document.querySelector("body > header")?.getBoundingClientRect().bottom || 0;
+      const margin = 12;
+      const gap = 8;
+      box.style.left = "0";
+      box.style.top = "0";
+      const origin = box.getBoundingClientRect();
+      const room = document.documentElement.clientWidth - margin - origin.width;
+      const left = Math.max(margin, Math.min(lines[lines.length - 1].left, room));
+      const above = bottom + gap + origin.height > innerHeight - margin && top - gap - origin.height > header;
+      box.style.left = `${left - origin.left}px`;
+      box.style.top = `${(above ? top - gap - origin.height : bottom + gap) - origin.top}px`;
+    };
+
+    const close = (returnFocus) => {
+      if (!openLink) return;
+      const link = openLink;
+      openLink = null;
+      box.hidden = true;
+      link.setAttribute("aria-expanded", "false");
+      if (returnFocus) link.focus({ preventScroll: true });
+    };
+
+    const open = (link, entries) => {
+      close(false);
+      openLink = link;
+      box.replaceChildren(...entries.map(paperOf));
+      box.setAttribute("aria-label", entries.length > 1 ? `${entries.length} references` : "Reference");
+      box.hidden = false;
+      box.scrollTop = 0;
+      link.setAttribute("aria-expanded", "true");
+      place();
+      box.focus({ preventScroll: true });
+      box.scrollIntoView({ block: "nearest" });
+    };
+
+    citations.forEach((link) => {
+      if (!entriesOf(link).length) return;
+      link.setAttribute("aria-haspopup", "dialog");
+      link.setAttribute("aria-expanded", "false");
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (openLink === link) close(true);
+        else open(link, entriesOf(link));
+      });
+    });
+
+    box.addEventListener("click", (event) => {
+      if (event.target.closest('a[href^="#"]')) close(false);
+    });
+    // Tab moves on from the citation, not from the end of the page where the box is.
+    box.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const links = box.querySelectorAll("a");
+      const active = document.activeElement;
+      if (event.shiftKey && (active === box || active === links[0])) {
+        event.preventDefault();
+        close(true);
+      } else if (!event.shiftKey && active === links[links.length - 1]) {
+        close(true);
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close(true);
+    });
+    document.addEventListener("click", (event) => {
+      if (openLink && !box.contains(event.target) && !openLink.contains(event.target)) close(false);
+    });
+    // The text can move under an open box: a picture loads, or the window changes size.
+    new ResizeObserver(() => openLink && place()).observe(document.body);
+  }
+
   // Comments: the giscus embed waits in a <template> until the panel is first opened.
   // Scripts copied out of a template do not run, so each one is recreated.
   const comments = document.querySelector("details.post-comments");

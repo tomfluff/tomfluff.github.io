@@ -4,18 +4,12 @@
 {%- endcomment -%}
 {% assign post = include.post %}
 {% if post.external_source == blank %}
-  {% assign read_words = post.content | strip_html | number_of_words %}
+  {% assign read_html = post.content %}
 {% else %}
-  {% assign read_words = post.feed_content | strip_html | number_of_words %}
+  {% assign read_html = post.feed_content %}
 {% endif %}
 {% comment %} An external post with no text of its own sets read_time by hand, or shows none. {% endcomment %}
-{% if post.read_time %}
-  {% assign read_time = post.read_time %}
-{% elsif read_words > 0 %}
-  {% assign read_time = read_words | divided_by: 180 | plus: 1 %}
-{% else %}
-  {% assign read_time = null %}
-{% endif %}
+{% include read_time.liquid html=read_html minutes=post.read_time %}
 {% if post.redirect == blank %}
   {% assign post_href = post.url | relative_url %}
 {% elsif post.redirect contains '://' %}

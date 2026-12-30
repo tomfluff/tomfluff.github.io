@@ -54,7 +54,7 @@
   <!-- Entry bib key -->
   <div id="{{ entry.key }}" class="pub-body {% if site.enable_publication_thumbnails %}col-sm-10{% else %}col-sm-12{% endif %}">
     <!-- Title: a real heading, so screen-reader users can move from paper to paper -->
-    <h3 class="title">{{ entry.title }}</h3>
+    <h3 class="title" data-toc-skip>{{ entry.title }}</h3>
     {%- comment -%}
       Venue chip ("CHI 2026") in the venue's colour, with the kind of paper from the bib
       `note` field. It comes after the title in the code and is shown above it.

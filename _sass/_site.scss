@@ -855,7 +855,8 @@ body.fixed-top-nav {
   top: 100% !important;
 }
 
-// headings reached from a link or the table of contents land below the header
+// headings reached from a link or the table of contents land below the header, at the height
+// it really has (--header-height, set in site.js): under browser zoom it wraps onto more rows
 body {
   h1,
   h2,
@@ -863,7 +864,7 @@ body {
   h4,
   h5,
   h6 {
-    scroll-margin-top: calc(var(--navbar-height) + 0.5rem);
+    scroll-margin-top: calc(var(--header-height, var(--navbar-height)) + 0.5rem);
   }
 }
 
@@ -2381,5 +2382,154 @@ html:has(#custom-cursor) {
 
   &.is-hovering {
     background-color: color-mix(in srgb, var(--cursor-hover-color) 55%, transparent);
+  }
+}
+
+// Posts with `toc: sidebar: left`: the outline sits in the empty margin to the left of the
+// text and stays in view, so the text keeps its full width. Where the margin is too narrow
+// for it, it is hidden and the outline at the top of the post (`beginning: true`) shows
+// instead. The column grows with the Display text size, so each size has its own limit.
+@mixin outline-in-margin($column, $from) {
+  .row:has(> .col-sm-3 > #toc-sidebar) > .col-sm-3 {
+    width: min(18rem, calc(50vw - #{$column * 0.5} - 0.5rem));
+  }
+
+  @media (min-width: $from) {
+    .row:has(> .col-sm-3 > #toc-sidebar) > .col-sm-3 {
+      display: block;
+    }
+
+    [role="main"]:has(#toc-sidebar) {
+      #table-of-contents,
+      #table-of-contents + hr {
+        display: none;
+      }
+    }
+  }
+}
+
+.row:has(> .col-sm-3 > #toc-sidebar) {
+  position: relative;
+
+  > .col-sm-9 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  > .col-sm-3 {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    max-width: none;
+    padding: 0;
+  }
+}
+
+html:not([data-text-size="large"], [data-text-size="larger"]) {
+  @include outline-in-margin(814px, 1240px);
+}
+
+html[data-text-size="large"] {
+  @include outline-in-margin(916px, 1380px);
+}
+
+html[data-text-size="larger"] {
+  @include outline-in-margin(1018px, 1520px);
+}
+
+#toc-sidebar {
+  top: calc(var(--navbar-height) + 1.75rem);
+  max-height: calc(100vh - var(--navbar-height) - 3.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 0.5rem;
+
+  &::before {
+    content: "Contents";
+    display: block;
+    margin: 0 0 0.5rem 0.8rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .toc-link {
+    padding-block: 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+}
+
+// Citations in posts open the paper's details in a box next to them (assets/js/site.js).
+.post-content a.citation[aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--global-theme-color) 16%, transparent);
+  border-radius: 3px;
+}
+
+// "Go to the reference": the paper lands below the top bar, with its title marked
+.post .bibliography .pub-body {
+  scroll-margin-top: calc(var(--header-height, var(--navbar-height)) + 1rem);
+
+  &:target .title {
+    background-color: color-mix(in srgb, var(--global-theme-color) 16%, transparent);
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--global-theme-color) 16%, transparent);
+    border-radius: 2px;
+  }
+}
+
+.citation-box {
+  position: absolute;
+  z-index: 1020; // under the top bar
+  width: min(27rem, calc(100vw - 24px));
+  max-height: min(24rem, calc(100vh - var(--header-height, var(--navbar-height)) - 2rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-margin: calc(var(--header-height, var(--navbar-height)) + 0.75rem) 0 0.75rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--global-theme-color);
+  border-radius: 12px;
+  background-color: var(--global-bg-color);
+  color: var(--global-text-color);
+  box-shadow:
+    0 8px 24px -6px rgba(0, 0, 0, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+
+  // the border already shows that the box has the focus
+  &:focus {
+    outline: none;
+  }
+
+  p {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .citation-box-title {
+    font-weight: 700;
+  }
+
+  .citation-box-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.6rem 0 0;
+
+    a {
+      padding-block: 0.25rem;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .citation-box-paper + .citation-box-paper {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--global-divider-color);
+  }
+
+  @media print {
+    display: none;
   }
 }

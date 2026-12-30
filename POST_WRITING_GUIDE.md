@@ -22,7 +22,7 @@ Every post starts with YAML front matter containing metadata and configuration o
 
 ```yaml
 ---
-layout: post # Layout type: post, distill, or page
+layout: post # Layout type: post or page
 title: "Your Post Title" # Post title
 date: 2024-01-15 10:30:00 # Publication date (YYYY-MM-DD HH:MM:SS)
 description: "Brief post description" # Meta description for SEO
@@ -36,62 +36,51 @@ categories: sample-posts # Post categories
 ```yaml
 ---
 # Visual settings
-thumbnail: assets/img/thumbnail.jpg    # Post thumbnail image
-featured: true                        # Feature this post
+thumbnail: assets/img/thumbnail.jpg # Post thumbnail image
+featured: true # Feature this post
 
 # Comment systems
-giscus_comments: true                 # Enable Giscus comments
-disqus_comments: true                 # Enable Disqus comments
+giscus_comments: true # Enable Giscus comments
+disqus_comments: true # Enable Disqus comments
 
 # Related content
-related_posts: true                   # Show related posts
-related_publications: true            # Show related publications
+related_posts: true # Show related posts
+related_publications: true # Show related publications
 
 # Table of contents
 toc:
-  beginning: true                     # Add TOC at beginning
-  # OR for distill layout:
-  - name: Section 1
-    subsections:
-      - name: Subsection 1.1
-      - name: Subsection 1.2
-  - name: Section 2
+  beginning: true # Outline at the top of the post
+  sidebar: left # Optional, for long posts: outline beside the text on wide screens
 
 # Feature toggles
-pretty_table: true                    # Enable Bootstrap tables
-tabs: true                           # Enable tab functionality
-pseudocode: true                     # Enable pseudocode rendering
-tikzjax: true                        # Enable TikZ diagrams
-code_diff: true                      # Enable code diff highlighting
-map: true                            # Enable map functionality
+pretty_table: true # Enable Bootstrap tables
+tabs: true # Enable tab functionality
+pseudocode: true # Enable pseudocode rendering
+tikzjax: true # Enable TikZ diagrams
+code_diff: true # Enable code diff highlighting
+map: true # Enable map functionality
 
 # Media galleries
 images:
-  compare: true                      # Enable image comparison
-  slider: true                       # Enable image slider
-  lightbox2: true                    # Enable Lightbox2 gallery
-  photoswipe: true                   # Enable PhotoSwipe gallery
-  spotlight: true                    # Enable Spotlight gallery
-  venobox: true                      # Enable Venobox gallery
+  compare: true # Enable image comparison
+  slider: true # Enable image slider
+  lightbox2: true # Enable Lightbox2 gallery
+  photoswipe: true # Enable PhotoSwipe gallery
+  spotlight: true # Enable Spotlight gallery
+  venobox: true # Enable Venobox gallery
 
 # Charts and visualizations
 mermaid:
-  enabled: true                      # Enable Mermaid diagrams
-  zoomable: true                     # Make diagrams zoomable
+  enabled: true # Enable Mermaid diagrams
+  zoomable: true # Make diagrams zoomable
 
 chart:
-  chartjs: true                      # Enable Chart.js
-  echarts: true                      # Enable ECharts
-  vega_lite: true                    # Enable Vega-Lite
+  chartjs: true # Enable Chart.js
+  echarts: true # Enable ECharts
+  vega_lite: true # Enable Vega-Lite
 
-# Distill-specific (for distill layout)
-authors:
-  - name: Author Name
-    url: "https://author.website"
-    affiliations:
-      name: Institution
-
-bibliography: filename.bib           # Bibliography file
+# References
+bibliography: filename.bib # Bibliography file
 ---
 ```
 
@@ -689,22 +678,21 @@ Your quoted text here.
 {% endquote %}
 ```
 
-### Distill Layout Features
+Selecting a citation in a post opens a small box with the paper's title, authors, venue and link. The box is filled from the post's list of references, so the paper has to be in that list: use `related_publications: true`, or `{% bibliography %}` in the text. One `{% cite %}` with several papers shows all of them. The script is in `assets/js/site.js`, the styles are at the end of `_sass/_site.scss`.
 
-For academic papers, use `layout: distill`:
+### Outline Beside the Text
 
-```html
-<!-- Citations -->
-<d-cite key="author2024paper"></d-cite>
+For long posts, add both lines to the front matter of a normal post:
 
-<!-- Footnotes -->
-<d-footnote>This becomes a hoverable footnote.</d-footnote>
-
-<!-- Code blocks -->
-<d-code language="python"> def example(): return "Hello" </d-code>
-
-<d-code block language="python"> def longer_example(): for i in range(10): print(f"Number: {i}") return "Done" </d-code>
+```yaml
+toc:
+  beginning: true
+  sidebar: left
 ```
+
+On wide screens the outline sits in the margin to the left of the text, stays in view and highlights the current section. Where the margin is too narrow (phones, small windows, zoomed pages, larger text from the Display menu), the outline at the top of the post shows instead, so keep `beginning: true` as well. The styles are at the end of `_sass/_site.scss`.
+
+The Distill layout is switched off in `_config.yml` (December 2026), because it leaves out the summary, the audio player, the author note, the related posts and the comments.
 
 ### Custom Styles
 

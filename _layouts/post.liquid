@@ -24,7 +24,7 @@ layout: default
     {% if page.description and url_beginning == '/blog/' %}
       <p class="post-summary">{{ page.description }}</p>
     {% endif %}
-    {% assign read_time = content | strip_html | number_of_words | divided_by: 180 | plus: 1 %}
+    {% include read_time.liquid html=content minutes=page.read_time %}
     {% assign last_date = page.last_modified_at | default: page.last_updated %}
     <p class="post-meta">
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time>
@@ -32,7 +32,7 @@ layout: default
         <span aria-hidden="true">&middot;</span> updated
         <time datetime="{{ last_date | date_to_xmlschema }}">{{ last_date | date: '%B %-d, %Y' }}</time>
       {% endif %}
-      {% if url_beginning == '/blog/' %}
+      {% if read_time and url_beginning == '/blog/' %}
         <span aria-hidden="true">&middot;</span> {{ read_time }} min read
       {% endif %}
       {% if categories != '' %}

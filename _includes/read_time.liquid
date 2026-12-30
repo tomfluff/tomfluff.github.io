@@ -1,0 +1,26 @@
+{%- comment -%}
+  Reading time in minutes, as `read_time` (180 words a minute). Parameters: `html`, the
+  text to count, and `minutes`, an optional number set by hand that wins.
+  Figures (with their labels and captions) and the list of references don't count.
+  Without any text, `read_time` is empty.
+{%- endcomment -%}
+{%- assign read_time = include.minutes -%}
+{%- unless read_time -%}
+  {%- assign read_text = include.html -%}
+  {%- assign read_skips = '<figure|</figure>,<svg|</svg>,<ol class="bibliography"|</ol>' | split: ',' -%}
+  {%- for skip in read_skips -%}
+    {%- assign skip_tags = skip | split: '|' -%}
+    {%- if read_text contains skip_tags[0] -%}
+      {%- assign read_parts = read_text | split: skip_tags[0] -%}
+      {%- capture read_text -%}
+        {%- for part in read_parts -%}
+          {%- if forloop.first -%}{{ part }}{%- else -%}{{ ' ' }}{{ part | split: skip_tags[1] | shift | join: ' ' }}{%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign read_words = read_text | strip_html | number_of_words -%}
+  {%- if read_words > 0 -%}
+    {%- assign read_time = read_words | divided_by: 180 | plus: 1 -%}
+  {%- endif -%}
+{%- endunless -%}

@@ -71,7 +71,7 @@ al_folio:
     cv:
       enabled: false # the CV is the PDF in cv_pdf; there is no /cv/ page
     distill:
-      enabled: true
+      enabled: false # posts use `toc: sidebar: left` for an outline beside the text
   compat:
     bootstrap:
       enabled: false

@@ -10,7 +10,7 @@
     time) under a "Keep reading" heading, instead of a bulleted list.
   {%- endcomment -%}
   <section class="related-posts" aria-labelledby="related-posts-heading">
-    <h2 id="related-posts-heading" class="related-heading">Keep reading</h2>
+    <h2 id="related-posts-heading" class="related-heading" data-toc-skip>Keep reading</h2>
     <ul class="related-cards">
       {% for post in related_posts %}
         {% if post.redirect == blank %}
@@ -20,14 +20,8 @@
         {% else %}
           {% assign post_href = post.redirect | relative_url %}
         {% endif %}
-        {% assign post_read_words = post.content | strip_html | number_of_words %}
-        {% if post.read_time %}
-          {% assign post_read_time = post.read_time %}
-        {% elsif post_read_words > 0 %}
-          {% assign post_read_time = post_read_words | divided_by: 180 | plus: 1 %}
-        {% else %}
-          {% assign post_read_time = null %}
-        {% endif %}
+        {% include read_time.liquid html=post.content minutes=post.read_time %}
+        {% assign post_read_time = read_time %}
         <li>
           <a href="{{ post_href }}">
             {% if post.thumbnail %}

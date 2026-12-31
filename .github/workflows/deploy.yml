@@ -61,9 +61,9 @@ on:
       - "!README.md"
   workflow_dispatch:
   # Rebuild daily so future-dated posts publish on their date (Jekyll skips posts dated in the future).
-  # 14:15 UTC = 09:15 in Detroit (EST) = 23:15 in Tokyo.
+  # 00:20 UTC = 09:20 in Tokyo. GitHub often starts it several hours late, which is still the same day in Tokyo.
   schedule:
-    - cron: "15 14 * * *"
+    - cron: "20 0 * * *"
 
 permissions:
   contents: write

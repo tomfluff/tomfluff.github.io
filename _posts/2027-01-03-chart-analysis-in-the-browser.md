@@ -1,14 +1,15 @@
 ---
 layout: post
 title: "How I Fit a Chart Layout Detector in the Browser, in Under 13 MB"
-date: 2026-12-30 14:00:00+0900
+date: 2027-01-03 09:00:00+0900
+permalink: /blog/2026/chart-analysis-in-the-browser/
 thumbnail: assets/img/posts/chart-analysis-in-the-browser-thumbnail.png
 og_image: /assets/img/posts/chart-analysis-in-the-browser-social.png
 featured: false
 tags: charts low-vision open-source AI
 categories: projects
 author: Yotam Sechayk
-audio: /assets/audio/posts/2026-12-30-chart-analysis-in-the-browser.mp3
+audio: /assets/audio/posts/2027-01-03-chart-analysis-in-the-browser.mp3
 audio_note: "Synthetic narration"
 giscus_comments: true
 related_posts: true

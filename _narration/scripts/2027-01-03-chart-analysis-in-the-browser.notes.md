@@ -1,6 +1,6 @@
-# Notes: 2026-12-30-chart-analysis-in-the-browser
+# Notes: 2027-01-03-chart-analysis-in-the-browser
 
-Script: `2026-12-30-chart-analysis-in-the-browser.txt`. One chapter for each heading, including the four subheadings, because their sections are long. Tags used: `[title]`, `[body]`, `[describe]`.
+Script: `2027-01-03-chart-analysis-in-the-browser.txt`. One chapter for each heading, including the four subheadings, because their sections are long. Tags used: `[title]`, `[body]`, `[describe]`.
 
 ## Changes beyond verbatim
 

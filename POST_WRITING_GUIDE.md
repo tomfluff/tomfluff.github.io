@@ -86,7 +86,7 @@ bibliography: filename.bib # Bibliography file
 
 ### Scheduling a post
 
-To publish a post later, give it a future `date` and push it as usual. Jekyll skips posts dated in the future, so it stays off the site, the blog list, the feed, and the pinned posts until then. The deploy workflow rebuilds the site every day at 14:15 UTC (09:15 in Detroit in winter, 23:15 in Tokyo), so the post goes live at the first daily rebuild after its date and time. Name the file after the new date too, for example `_posts/2026-11-01-uist-2026-doctoral-symposium.md`. The URL comes from the year and the slug, so it doesn't change.
+To publish a post later, give it a future `date` and push it as usual. Jekyll skips posts dated in the future, so it stays off the site, the blog list, the feed, and the pinned posts until then. The deploy workflow rebuilds the site every day at 00:20 UTC (09:20 in Tokyo), though GitHub often starts it several hours late. The post goes live at the first rebuild after its date and time, so use `09:00:00+0900` to have it appear that same day in Japan. Future-dated news items wait in the same way (`_plugins/scheduled_news.rb`). Name the file after the new date too, for example `_posts/2026-11-01-uist-2026-doctoral-symposium.md`. The URL comes from the year and the slug, so it doesn't change.
 
 Anything that links to a scheduled post breaks until the post is live, and the link check on GitHub will fail. Make such links conditional, as in `_news/2026-08-08-uist-2026-doctoral-symposium-accepted.md`:
 
